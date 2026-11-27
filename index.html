@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="description" content="IEM Vault — Katalog & Koleksi In-Ear Monitor. Cari, bandingkan, dan kelola koleksi IEM kamu.">
+  <title>IEM Vault — Katalog &amp; Koleksi IEM</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="icons/icon-192.png">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1>IEM Vault</h1>
+        <p class="tagline">Katalog &amp; Koleksi In-Ear Monitor</p>
+      </div>
+      <span class="badge">PWA</span>
+    </div>
+    <p class="disclaimer">Spesifikasi &amp; harga di bawah ini adalah perkiraan umum dan dapat berubah. Cek toko resmi sebelum membeli.</p>
+  </header>
+
+  <main>
+    <!-- Pencarian & Filter -->
+    <section class="controls" aria-label="Pencarian dan filter">
+      <input type="search" id="searchInput" placeholder="Cari IEM atau brand… contoh: Moondrop, planar" aria-label="Cari IEM">
+      <div class="filters">
+        <label>
+          Signature
+          <select id="signatureFilter">
+            <option value="">Semua signature</option>
+            <option value="V-shaped">V-shaped</option>
+            <option value="Neutral">Neutral</option>
+            <option value="Warm">Warm</option>
+            <option value="Balanced">Balanced</option>
+            <option value="Bass-boosted">Bass-boosted</option>
+            <option value="Bright">Bright</option>
+          </select>
+        </label>
+        <label>
+          Driver
+          <select id="driverFilter">
+            <option value="">Semua driver</option>
+            <option value="DD">Dynamic Driver (DD)</option>
+            <option value="BA">Balanced Armature (BA)</option>
+            <option value="Hybrid">Hybrid (DD + BA)</option>
+            <option value="Planar">Planar Magnetic</option>
+          </select>
+        </label>
+        <label>
+          Harga (USD)
+          <select id="priceFilter">
+            <option value="">Semua harga</option>
+            <option value="under-25">Di bawah $25</option>
+            <option value="25-50">$25 – $50</option>
+            <option value="50-100">$50 – $100</option>
+            <option value="100-200">$100 – $200</option>
+            <option value="over-200">Di atas $200</option>
+          </select>
+        </label>
+        <label>
+          Urutkan
+          <select id="sortSelect">
+            <option value="price-asc">Harga: termurah dulu</option>
+            <option value="price-desc">Harga: termahal dulu</option>
+            <option value="name-asc">Nama: A–Z</option>
+            <option value="name-desc">Nama: Z–A</option>
+          </select>
+        </label>
+      </div>
+      <p class="result-count" id="resultCount"></p>
+      <button type="button" class="btn btn-ghost" id="resetFilters">Reset filter</button>
+    </section>
+
+    <!-- Grid Katalog -->
+    <section aria-label="Katalog IEM">
+      <h2>Katalog</h2>
+      <div class="grid" id="iemGrid"></div>
+      <p class="empty" id="emptyState" hidden>Tidak ada IEM yang cocok. Coba ubah kata kunci atau filter.</p>
+    </section>
+
+    <!-- Koleksi & Wishlist -->
+    <section aria-label="Koleksi Saya dan Wishlist">
+      <h2>Koleksi Saya &amp; Wishlist</h2>
+      <p class="hint">Tersimpan di perangkat ini (localStorage). Ketuk tombol di kartu atau di modal detail untuk menambah / menghapus.</p>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Koleksi Saya (<span id="collectionCount">0</span>)</h3>
+          <ul class="saved-list" id="collectionList"></ul>
+        </div>
+        <div class="panel">
+          <h3>Wishlist (<span id="wishlistCount">0</span>)</h3>
+          <ul class="saved-list" id="wishlistList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bandingkan -->
+    <section aria-label="Bandingkan IEM">
+      <h2>Bandingkan</h2>
+      <p class="hint">Pilih dua IEM untuk dibandingkan side-by-side.</p>
+      <div class="compare-controls">
+        <label>
+          IEM 1
+          <select id="compareA"></select>
+        </label>
+        <span class="vs" aria-hidden="true">VS</span>
+        <label>
+          IEM 2
+          <select id="compareB"></select>
+        </label>
+        <button type="button" class="btn btn-primary" id="compareBtn">Bandingkan</button>
+      </div>
+      <div class="compare-result" id="compareResult" aria-live="polite">
+        <p class="hint">Belum ada perbandingan. Pilih dua IEM lalu tekan “Bandingkan”.</p>
+      </div>
+    </section>
+
+    <!-- EQ & Pairing -->
+    <section aria-label="Kalkulator EQ dan tips pairing">
+      <h2>Kalkulator EQ Preset &amp; Tips Pairing</h2>
+      <p class="hint">Preset sederhana sebagai titik awal — sesuaikan dengan telinga dan lagu favoritmu. Nilai dalam dB, perkiraan saja.</p>
+      <div class="two-col">
+        <div class="panel">
+          <h3>EQ Preset</h3>
+          <label>
+            Pilih IEM
+            <select id="eqIem"></select>
+          </label>
+          <label>
+            Preset
+            <select id="eqPreset">
+              <option value="flat">Flat / Referensi</option>
+              <option value="bass">Bass Boost</option>
+              <option value="vocal">Vocal / Mid Forward</option>
+              <option value="treble">Treble / Detail</option>
+              <option value="warm">Warm &amp; Santai</option>
+            </select>
+          </label>
+          <div class="eq-sliders">
+            <label>Bass <span id="bassVal">0 dB</span>
+              <input type="range" id="bassSlider" min="-6" max="6" step="0.5" value="0">
+            </label>
+            <label>Mid <span id="midVal">0 dB</span>
+              <input type="range" id="midSlider" min="-6" max="6" step="0.5" value="0">
+            </label>
+            <label>Treble <span id="trebleVal">0 dB</span>
+              <input type="range" id="trebleSlider" min="-6" max="6" step="0.5" value="0">
+            </label>
+          </div>
+          <button type="button" class="btn btn-primary" id="eqApplyBtn">Terapkan preset</button>
+          <p class="eq-output" id="eqResult" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <h3>Tips Pairing</h3>
+          <label>
+            Pilih IEM untuk tips
+            <select id="pairingIem"></select>
+          </label>
+          <div id="pairingTips" aria-live="polite"></div>
+          <h3 class="tips-title">Tips umum</h3>
+          <ul class="tips-list">
+            <li>Coba eartips berbeda — ukuran &amp; bahan tips sangat memengaruhi bass dan seal.</li>
+            <li>Untuk IEM planar / impedansi rendah, sumber bersih (dongle DAC) biasanya cukup.</li>
+            <li>Mulai EQ dari perubahan kecil (±2 dB) lalu dengarkan beberapa lagu sebelum menambah.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Detail -->
+  <div class="modal" id="detailModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Tutup detail">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>IEM Vault — dibuat untuk belajar &amp; koleksi pribadi. Harga &amp; spesifikasi perkiraan umum, dapat berubah.</p>
+    <p><button type="button" class="btn btn-ghost" id="installHintBtn">Cara install sebagai aplikasi</button></p>
+    <p class="hint" id="installHint" hidden>Di Chrome Android: buka menu ⋮ → “Install app” / “Tambahkan ke layar utama”. Atau bangun APK via PWABuilder (lihat README).</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
