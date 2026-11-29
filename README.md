@@ -6,7 +6,7 @@ ditujukan untuk dipakai sebagai aplikasi Android via PWA.
 
 > Repurpose dari repo `day-2-Smart-Contract-Fundamentals-Solidity-Avalanche-`
 > yang kosong: repo tersebut dipakai ulang menjadi aplikasi IEM ini.
-> File-file di sini dibuat lokal saja dan **tidak di-push ke GitHub**.
+> File-file di sini sudah di-push ke GitHub dan live via GitHub Pages.
 
 ## Fitur
 
@@ -43,9 +43,7 @@ ditujukan untuk dipakai sebagai aplikasi Android via PWA.
 | `README.md` | Dokumen ini |
 | `.gitignore` | Abaikan file umum (node_modules, .env, log, dsb.) |
 
-Ikon di `manifest.json` (`icons/icon-192.png` dan `icons/icon-512.png`)
-baru dideklarasikan sebagai placeholder — file ikon biner belum dibuat.
-Ganti dengan PNG 192×192 dan 512×512 sebelum memublikasikan PWA.
+Ikon di `manifest.json` (`icons/icon-192.png` dan `icons/icon-512.png`) sudah ada di repo (commit `bf6ba41`).
 
 ## Cara run
 
